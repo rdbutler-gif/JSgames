@@ -38,6 +38,8 @@ The older step 7 (ship upgrades vs raider levels, relic powers) and step 8 (musi
 
 ## First thing next session
 
+**Session wrap 2026-11-27:** the owner is now playtesting everything that is live (61eee7c): the kits and the Lantern stop (new game), 9a, 9b and Lantern lost. Start the next session by asking for their notes. Log the notes word for word before fixing anything. Nothing is built and waiting; the only local change is this file. Commit it with the next push. Once the notes are fixed, the next build is **9c** (item 4).
+
 **Update 2026-11-25 (supersedes item 1 below):** the owner chose the ending's shape (GAMEPLAN §1): Restart and Sever only; the Quiet a felt presence; the boss a difficult multi-phase Phase II arcade fight against a new flagship model; save before the choice. 9a, 9b and Lantern lost were **pushed live** on 2026-11-25 as b4ad0d6 (owner: "commit and push. I'm ready to test").
 1. Ask the owner to play 9a (dev server or after a push): the run from Lantern to the Gate, the Quiet's look and sound, the 16 new voice lines, and whether the static and signal tears are too much on the old laptop.
 2. **Air at zero is decided and built** (owner, 2026-11-25: "At air zero Lantern is lost game continues. No hard fail."). See "Lantern lost" below.
@@ -47,7 +49,7 @@ The older step 7 (ship upgrades vs raider levels, relic powers) and step 8 (musi
    - Do the lanes and shell walls read?
    - Are the phase lengths right?
    Then **9c**: past the open Gate to the Heart, the three keys in the sockets, Orrick's end, the save, and WREN's choice.
-5. **Rover Repair Kits and the Lantern stop** (owner, 2026-11-26) are built, not yet pushed or played by the owner. See "Rover Repair Kits" below. The owner has not yet tested anything after relic 3.
+5. **Rover Repair Kits and the Lantern stop** (owner, 2026-11-26) were pushed as 61eee7c (owner: "commit and push"); not yet played by the owner. See "Rover Repair Kits" below. The owner has not yet tested anything after relic 3.
 
 ### Rover Repair Kits and the Lantern stop (owner, 2026-11-26: "those revives should not be free ... I want the player introduced to the Lantern Station and how to buy Rover Repair kits before going to Kessa")
 - **Kits** (`KIT` in workshop.js: ◆ 30 each, carry 5, `G.kits`, saved). Sold first in the Workshop list.
