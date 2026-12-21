@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MANDELDIVE</title>
+<meta name="description" content="Fly a ship into the Mandelbrot set. Real-time canyons, endless depth.">
+<link rel="icon" href="assets/icon.png"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#020406;color:#e8fbff;overflow:hidden;font-family:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.live canvas#c{cursor:none}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid #ffc46b;outline-offset:3px}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(20px,5vw,72px);background:linear-gradient(90deg,rgba(1,5,9,.78),rgba(1,5,9,.25) 55%,transparent);transition:opacity .6s}
+#title img{width:min(760px,86vw);margin:0 0 6px -10px;filter:drop-shadow(0 6px 30px #000)}
+#title p{margin:0 0 26px;max-width:30em;font-size:clamp(16px,1.5vw,20px);line-height:1.5;color:#cfe6ec;text-shadow:0 1px 8px #000}
+#title small{margin-top:22px;color:#a5c3cb;font-size:14px;line-height:1.6;text-shadow:0 1px 6px #000}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.b{border:1px solid #7fdbe8;background:rgba(4,22,30,.6);padding:14px 26px;border-radius:4px;font-size:17px}
+.b.p{background:#ffc46b;border-color:#ffc46b;color:#1b0f00;font-weight:700}.b:hover{filter:brightness(1.15)}
+.playing #title{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+body:not(.ready) #title .row{opacity:.35;pointer-events:none}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 1px 6px #000}.live #hud{opacity:1}
+#sco{position:absolute;top:max(16px,env(safe-area-inset-top));left:22px}
+#sc{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}#mu{color:#ffc46b;font-size:16px;margin-top:4px}
+#dp{position:absolute;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:28px;font-weight:700}
+#ret{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border:2px solid rgba(190,245,255,.8);border-radius:50%}
+#ret:after{content:"";position:absolute;inset:9px;background:#dffbff;border-radius:50%}
+#mark{position:absolute;left:0;top:0;display:none;white-space:nowrap}
+#mark i{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border:2px solid #ffc46b;transform:rotate(45deg)}#mark.off i{border-style:dashed}
+#mark div.l{position:absolute;left:28px;top:-19px;font-size:15px;line-height:1.25}#mark.off div.l{left:0;top:24px;transform:translateX(-50%);text-align:center}
+#markT{color:#ffd591;font-weight:700}
+#toasts{position:absolute;top:17%;left:0;right:0;text-align:center}
+.toast{animation:t 3.6s both}.toast b{display:block;font-size:clamp(26px,3.6vw,46px)}.toast span{color:#ffd591;font-size:18px}
+@keyframes t{0%{opacity:0;transform:scale(1.2)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+#btns{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;display:none;gap:8px}.playing #btns{display:flex}
+#btns button{background:rgba(3,14,19,.6);border:1px solid #39707c;border-radius:4px;padding:10px 14px;min-height:44px}#btns .on{border-color:#ffc46b;color:#ffd591}
+#panel{position:fixed;right:0;top:0;bottom:0;width:min(370px,100vw);background:rgba(3,12,17,.94);border-left:1px solid #29535d;padding:24px;overflow:auto;transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
+#panel.open{transform:none;visibility:visible;transition:transform .25s}
+#panel h2{font-size:22px;margin:0 0 16px}#panel label{display:block;margin:14px 0 6px;font-size:15px;color:#b9d8df}
+#panel input[type=range],#panel select{width:100%;accent-color:#ffc46b}#panel select{background:#0a222b;border:1px solid #39707c;padding:9px;border-radius:4px}
+#sws{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}.sw{height:30px;border:2px solid transparent;border-radius:4px}.sw.on{border-color:#fff}
+#sites{display:flex;flex-wrap:wrap;gap:7px}#sites button{background:#0a222b;border:1px solid #39707c;border-radius:4px;padding:9px 12px}
+#panel table{width:100%;font-size:14px;color:#cfe6ec;margin-top:8px;border-spacing:0 5px}#panel td:first-child{color:#ffd591;width:44%}
+#err{position:fixed;inset:0;display:none;place-items:center;font-size:20px;padding:30px;background:#020406}.failed #err{display:grid}
+@media(max-height:480px){#title img{width:46vw}#title p,#title small{font-size:13px;margin-bottom:10px;margin-top:0}}
+@media(max-width:600px){#dp{top:84px;left:22px;transform:none;font-size:20px}#sc{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}}
+</style></head><body><canvas id="c"></canvas>
+<div id="hud"><div id="sco"><div id="sc">0</div><div id="mu"></div></div><div id="dp"></div><div id="ret"></div>
+<div id="mark"><i></i><div class="l"><div id="markT"></div><div id="markD"></div></div></div><div id="toasts" aria-live="polite"></div></div>
+<div id="btns"><button id="bAuto">Autopilot</button><button id="bView">View</button><button id="bMenu">Menu</button></div>
+<section id="title"><img src="assets/logo.webp" alt="MANDELDIVE"><p>Fly into the Mandelbrot set. Every canyon is real math, and the rivers have no bottom.</p>
+<div class="row"><button class="b p" id="go">Take the controls</button><button class="b" id="tour">Ride on autopilot</button></div>
+<small>Mouse or arrows steer. W and S set throttle. Hold Shift or click to boost. Follow the glowing rivers down.</small></section>
+<aside id="panel" aria-label="Settings"><h2>Paused</h2><button class="b p" id="resume">Resume flight</button>
+<label for="pal">Color palette</label><select id="pal"></select><div id="sws"></div>
+<label><input type="checkbox" id="cyc"> Cycle colors</label>
+<label for="spd">Cycle speed</label><input type="range" id="spd" min="-0.4" max="0.4" step="0.01">
+<label for="den">Color density</label><input type="range" id="den" min="0.004" max="0.12" step="0.002">
+<label for="glo">River glow</label><input type="range" id="glo" min="0" max="2.5" step="0.05">
+<label for="vol">Volume</label><input type="range" id="vol" min="0" max="1" step="0.05">
+<label for="qual">Quality</label><select id="qual"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+<label>Jump to</label><div id="sites"></div>
+<label>Controls</label><table><tr><td>Mouse / arrows</td><td>Steer</td></tr><tr><td>W / S, Space</td><td>Throttle, brake</td></tr><tr><td>Shift / click</td><td>Boost</td></tr><tr><td>T</td><td>Autopilot</td></tr><tr><td>C</td><td>Cockpit / chase view</td></tr><tr><td>[ and ], P</td><td>Palette, color cycling</td></tr><tr><td>H, M, F</td><td>Hide HUD, mute, full screen</td></tr></table></aside>
+<div id="err"></div>
+<script type="module" src="js/main.js"></script></body></html>
